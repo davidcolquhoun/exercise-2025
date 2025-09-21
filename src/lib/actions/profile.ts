@@ -22,7 +22,7 @@ export async function updateProfileAction(formData: FormData) {
 
     const rawData = {
       username: formData.get("username")?.toString(),
-      hashedPassword: formData.get("hashedPassword")?.toString(),
+      hashedPassword: formData.get("hashedPassword")?.toString(), // <- never hash on the client, but this action isn't used.
       currentPassword: formData.get("currentPassword")?.toString(),
       newPassword: formData.get("newPassword")?.toString(),
     };
@@ -34,7 +34,7 @@ export async function updateProfileAction(formData: FormData) {
 
     const { username, currentPassword, newPassword } = validated.data;
 
-    const updateData: any = {};
+    const updateData: { username?: string; hashedPassword?: string } = {};
 
     if (username) {
       const existingUser = await db

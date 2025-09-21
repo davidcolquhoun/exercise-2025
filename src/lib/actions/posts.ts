@@ -7,10 +7,11 @@ import { revalidatePath } from "next/cache";
 import { eq } from "drizzle-orm";
 import { getSession } from "../auth/utils";
 
-export async function createPostAction(_prevState: any, formData: FormData) {
+export async function createPostAction(_prevState: unknown, formData: FormData) {
   const session = await getSession();
 
-  if (!session) {
+  // Should check the JWT token is valid and not expired too
+  if (!session || !session.userId) {
     return { error: "Unauthorized" };
   }
 
@@ -20,13 +21,15 @@ export async function createPostAction(_prevState: any, formData: FormData) {
     authorId: session.userId,
   };
 
+  // Success false/true is a bad pattern to use,
+  // i'ld rather use parse and throw an exception
   const validated = insertPostSchema.safeParse(rawData);
   if (!validated.success) {
     return { error: "Invalid input data" };
   }
 
   try {
-    const [newPost] = await db
+    await db
       .insert(posts)
       .values({
         title: validated.data.title,
@@ -38,7 +41,11 @@ export async function createPostAction(_prevState: any, formData: FormData) {
       .returning();
 
     revalidatePath("/dashboard");
-    return { success: true, message: "Post created successfully!" };
+    return {
+      success: true,
+      message: "Post created successfully",
+    };
+
   } catch (error) {
     console.error("Create post error:", error);
     return { error: "Failed to create post" };
@@ -46,6 +53,10 @@ export async function createPostAction(_prevState: any, formData: FormData) {
 }
 
 export async function updatePostAction(formData: FormData) {
+
+  // Missing checking for an authorized user,
+  // and also users should only edit their own posts.
+
   const rawData = {
     id: parseInt(formData.get("id")?.toString() || "0"),
     title: formData.get("title")?.toString(),
@@ -88,6 +99,10 @@ export async function updatePostAction(formData: FormData) {
 }
 
 export async function deletePostAction(formData: FormData) {
+
+  // Missing checking for an authorized user,
+  // and and admins? or the owner of the post should be the only person to delete it
+
   const postId = formData.get("postId")?.toString();
 
   if (!postId || isNaN(parseInt(postId))) {

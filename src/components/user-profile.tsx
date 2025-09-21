@@ -1,9 +1,9 @@
 "use client";
 
-import { User } from "@/lib/db/types";
+import { PublicUser } from "@/lib/db/types";
 
 interface UserProfileProps {
-  user: User;
+  user: PublicUser;
 }
 
 export function UserProfile({ user }: UserProfileProps) {

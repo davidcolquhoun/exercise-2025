@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 
 interface Item {
   id: number;
@@ -15,7 +15,7 @@ interface Item {
 
 interface PerformanceDemoItemProps {
   item: Item;
-  searchTerm: string; // This prop causes unnecessary re-renders
+  searchTerm: string;
 }
 
 export function PerformanceDemoItem({ item, searchTerm }: PerformanceDemoItemProps) {
@@ -23,36 +23,45 @@ export function PerformanceDemoItem({ item, searchTerm }: PerformanceDemoItemPro
   const [quantity, setQuantity] = useState(1);
   const [isFavorite, setIsFavorite] = useState(false);
 
-  // Expensive computation that runs on every render - performance issue #3
-  const highlightedName = item.name.split(new RegExp(`(${searchTerm})`, 'gi')).map((part, i) => (
-    <span
-      key={i}
-      className={part.toLowerCase() === searchTerm.toLowerCase() ? 'bg-yellow-200' : ''}
-    >
-      {part}
-    </span>
-  ));
+  // Only recalculate this when search term changes
+  const highlightedName = useMemo(() =>
+    item.name.split(new RegExp(`(${searchTerm})`, 'gi')).map((part, i) => (
+      <span
+        key={i}
+        className={part.toLowerCase() === searchTerm.toLowerCase() ? 'bg-yellow-200' : ''}
+      >
+        {part}
+      </span>
+    )), [item.name, searchTerm]
+  );
 
-  // Another expensive computation - performance issue #4
-  const highlightedDescription = item.description.split(new RegExp(`(${searchTerm})`, 'gi')).map((part, i) => (
-    <span
-      key={i}
-      className={part.toLowerCase() === searchTerm.toLowerCase() ? 'bg-yellow-200' : ''}
-    >
-      {part}
-    </span>
-  ));
+  // Only recalculate this when search term changes
+  const highlightedDescription = useMemo(() =>
+    item.description.split(new RegExp(`(${searchTerm})`, 'gi')).map((part, i) => (
+      <span
+        key={i}
+        className={part.toLowerCase() === searchTerm.toLowerCase() ? 'bg-yellow-200' : ''}
+      >
+        {part}
+      </span>
+    )), [item.description, searchTerm]
+  );
 
-  // Expensive operation that doesn't need to run on every render
-  const relatedItems = Array.from({ length: 10 }, (_, i) => ({
-    id: item.id * 100 + i,
-    name: `Related ${i}`,
-  }));
+  // Only do this once
+  const relatedItems = useMemo(() =>
+    Array.from({ length: 10 }, (_, i) => ({
+      id: item.id * 100 + i,
+      name: `Related ${i}`,
+    })), [item.id]
+  );
 
-  // Simulating some complex calculations
-  const discountPrice = item.price * 0.9;
-  const taxAmount = discountPrice * 0.08;
-  const totalPrice = (discountPrice + taxAmount) * quantity;
+  // Only recalculate when price or quantity changes
+  const { discountPrice, taxAmount, totalPrice } = useMemo(() => {
+    const discount = item.price * 0.9;
+    const tax = discount * 0.08;
+    const total = (discount + tax) * quantity;
+    return { discountPrice: discount, taxAmount: tax, totalPrice: total };
+  }, [item.price, quantity]);
 
   return (
     <div className="bg-white border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
@@ -132,7 +141,7 @@ export function PerformanceDemoItem({ item, searchTerm }: PerformanceDemoItemPro
       )}
 
       <div className="flex justify-between items-center mt-3">
-        <div className="flex items-center space-x-2">
+        <div className="flex items-center space-x-2 text-black">
           <button
             onClick={() => setQuantity(Math.max(1, quantity - 1))}
             className="px-2 py-1 bg-gray-200 rounded text-sm"
@@ -148,7 +157,7 @@ export function PerformanceDemoItem({ item, searchTerm }: PerformanceDemoItemPro
             +
           </button>
         </div>
-        
+
         <div className="space-x-2">
           <button
             onClick={() => setIsExpanded(!isExpanded)}

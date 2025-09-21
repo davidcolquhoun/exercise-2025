@@ -1,4 +1,4 @@
-import { sqliteTable, text, integer } from "drizzle-orm/sqlite-core";
+import { sqliteTable, text, integer, index } from "drizzle-orm/sqlite-core";
 import { relations } from "drizzle-orm";
 
 export const users = sqliteTable("users", {
@@ -9,6 +9,9 @@ export const users = sqliteTable("users", {
     .notNull()
     .$defaultFn(() => new Date()),
 });
+
+export const usernameIdx = index("username_idx").on(users.username);
+export const createdAtIdx = index("created_at_idx").on(users.createdAt);
 
 export const posts = sqliteTable("posts", {
   id: integer("id").primaryKey({ autoIncrement: true }),
@@ -22,6 +25,10 @@ export const posts = sqliteTable("posts", {
     .notNull()
     .$defaultFn(() => new Date()),
 });
+
+export const authorIdIdx = index("author_id_idx").on(posts.authorId);
+export const postsCreatedAtIdx = index("posts_created_at_idx").on(posts.createdAt);
+export const likeCountIdx = index("like_count_idx").on(posts.likeCount);
 
 export const usersRelations = relations(users, ({ many }) => ({
   posts: many(posts),

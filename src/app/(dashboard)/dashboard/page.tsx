@@ -1,10 +1,10 @@
 import { getSession } from "@/lib/auth/utils";
-import { getUserWithPosts } from "@/lib/data/users";
+import { getUserById } from "@/lib/data/users";
 import { getPostsWithAuthors, getAllPosts } from "@/lib/data/posts";
 import { UserProfile } from "@/components/user-profile";
 import { PostsList } from "@/components/posts-list";
 import { DashboardStats } from "@/components/dashboard-stats";
-import { PrefetchedPosts } from "@/components/prefetched-posts";
+import { LatestPosts } from "@/components/latest-posts";
 import { CreatePostForm } from "@/components/create-post-form";
 import { logoutAction } from "@/lib/auth/actions";
 import { redirect } from "next/navigation";
@@ -12,17 +12,17 @@ import { redirect } from "next/navigation";
 export default async function DashboardPage() {
   const session = await getSession();
 
+  // Weak authentication
   if (!session) {
     redirect("/login");
   }
 
-  const userData = await getUserWithPosts(session.userId);
-  const allPosts = await getPostsWithAuthors();
-  const postsPromise = getAllPosts();
-
+  const userData = await getUserById(session.userId);
   if (!userData) {
     redirect("/login");
   }
+
+  const allPosts = await getPostsWithAuthors();
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -63,13 +63,13 @@ export default async function DashboardPage() {
               </div>
 
               <div className="mt-6 bg-white shadow rounded-lg p-6">
-                <PrefetchedPosts postsPromise={postsPromise} />
+                <LatestPosts posts={allPosts} />
               </div>
             </div>
 
             <div className="lg:col-span-3">
               <CreatePostForm />
-              
+
               <div className="bg-white shadow rounded-lg p-6">
                 <h2 className="text-xl font-semibold text-gray-900 mb-4">
                   All Posts

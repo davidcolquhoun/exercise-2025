@@ -15,8 +15,8 @@ export async function seedDatabase(
   // migrate database
   await migrate(database, { migrationsFolder: "./drizzle" });
 
-  // @ts-ignore
-  await seed(database, schema).refine((f) => ({
+  // @ts-expect-error - drizzle-seed types are not fully compatible
+  await seed(database, schema).refine(() => ({
     users: {
       count: opts.userCount,
       with: {

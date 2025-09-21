@@ -32,11 +32,11 @@ export async function verifyJWT(token: string) {
 export async function getSession() {
   const cookieStore = await cookies();
   const token = cookieStore.get('session')?.value;
-  
+
   if (!token) {
     return null;
   }
-  
+
   return await verifyJWT(token);
 }
 

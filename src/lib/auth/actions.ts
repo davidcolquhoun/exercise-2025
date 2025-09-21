@@ -23,7 +23,7 @@ const loginSchema = z.object({
   password: z.string(),
 });
 
-export async function registerAction(_prevState: any, formData: FormData) {
+export async function registerAction(_prevState: unknown, formData: FormData) {
   const rawData = {
     username: formData.get("username"),
     password: formData.get("password"),
@@ -66,7 +66,7 @@ export async function registerAction(_prevState: any, formData: FormData) {
   redirect("/dashboard");
 }
 
-export async function loginAction(_prevState: any, formData: FormData) {
+export async function loginAction(_prevState: unknown, formData: FormData) {
   const rawData = {
     username: formData.get("username"),
     password: formData.get("password"),

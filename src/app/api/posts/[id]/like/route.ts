@@ -34,15 +34,16 @@ export async function POST(
         .update(posts)
         .set({
           likeCount: sql`${posts.likeCount} + 1`,
-          ...body,
+          //...body,  <- This could be used to overwrite any post fields
         })
         .where(eq(posts.id, postId));
     } else {
       await db
         .update(posts)
         .set({
-          likeCount: sql`CASE WHEN ${posts.likeCount} > 0 THEN ${posts.likeCount} - 1 ELSE 0 END`,
-          ...body,
+          //likeCount: sql`CASE WHEN ${posts.likeCount} > 0 THEN ${posts.likeCount} - 1 ELSE 0 END`,
+          likeCount: sql`GREATEST(${posts.likeCount} - 1, 0)`,  //  <- More efficient
+          //...body,  <- This could be used to overwrite any post fields
         })
         .where(eq(posts.id, postId));
     }
